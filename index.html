@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>UXUI Version Preview</title>
+<style>
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+    background: #f7f8fa;
+    margin: 0;
+    padding: 40px;
+    color: #1a1a1a;
+  }
+  .container {
+    max-width: 1100px;
+    margin: auto;
+  }
+  h1 { margin-bottom: 4px; }
+  .version-card {
+    background: white;
+    padding: 24px;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    margin-bottom: 24px;
+  }
+  .badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .major { background: #ffe5e5; color: #c40000; }
+  .minor { background: #e5f0ff; color: #0057c4; }
+  .patch { background: #e6f7ec; color: #0b7a34; }
+  .breaking {
+    background: #fff3cd;
+    padding: 10px;
+    border-radius: 8px;
+    margin-top: 10px;
+    font-size: 14px;
+  }
+  ul { margin-top: 8px; }
+  .component {
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid #eee;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h1>Design System Release</h1>
+  <p id="release-info"></p>
+
+  <div id="components"></div>
+</div>
+
+<script>
+const data = {
+  design_system_version: "3.2.0",
+  release_type: "minor",
+  release_date: "2026-02-16",
+  summary: "Add loading state to Button and improve Modal layout",
+  components: [
+    {
+      name: "Button",
+      version: "5.3.0",
+      change_type: "minor",
+      breaking: false,
+      added: ["Loading state", "Secondary destructive variant"],
+      changed: ["Improved hover contrast"],
+      fixed: ["Icon alignment issue"]
+    },
+    {
+      name: "Modal",
+      version: "4.0.0",
+      change_type: "major",
+      breaking: true,
+      added: [],
+      changed: ["Refactored layout structure"],
+      fixed: [],
+      migration: "Rename size prop from xl → large"
+    }
+  ]
+};
+
+document.getElementById("release-info").innerHTML = `
+  <strong>Version:</strong> ${data.design_system_version}
+  <span class="badge ${data.release_type}">
+    ${data.release_type.toUpperCase()}
+  </span>
+  <br/>
+  <strong>Date:</strong> ${data.release_date}
+  <br/>
+  ${data.summary}
+`;
+
+const container = document.getElementById("components");
+
+data.components.forEach(component => {
+  const div = document.createElement("div");
+  div.className = "version-card";
+
+  div.innerHTML = `
+    <h2>${component.name} <small>v${component.version}</small></h2>
+    <span class="badge ${component.change_type}">
+      ${component.change_type.toUpperCase()}
+    </span>
+
+    ${component.added.length ? `
+      <div class="component">
+        <strong>Added</strong>
+        <ul>${component.added.map(i => `<li>${i}</li>`).join("")}</ul>
+      </div>` : ""}
+
+    ${component.changed.length ? `
+      <div class="component">
+        <strong>Changed</strong>
+        <ul>${component.changed.map(i => `<li>${i}</li>`).join("")}</ul>
+      </div>` : ""}
+
+    ${component.fixed.length ? `
+      <div class="component">
+        <strong>Fixed</strong>
+        <ul>${component.fixed.map(i => `<li>${i}</li>`).join("")}</ul>
+      </div>` : ""}
+
+    ${component.breaking ? `
+      <div class="breaking">
+        ⚠️ Breaking Change: ${component.migration}
+      </div>` : ""}
+  `;
+
+  container.appendChild(div);
+});
+</script>
+
+</body>
+</html>
